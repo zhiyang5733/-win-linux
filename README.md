@@ -40,7 +40,7 @@
           │ 本地转发                                    │ 公网入口
           ▼                                             ▼
    ┌──────────────┐                          ┌────────────────────┐
-   │ 本机服务      │                          │ 158.xq0.cn         │
+   │ 本机服务      │                          │ TARGET_DOMAIN.xq0.cn         │
    │ 127.0.0.1:5244│                          │ (你的二级域名)      │
    └──────────────┘                          └────────────────────┘
 ```
@@ -69,7 +69,7 @@
 
 1. 安装并登录「趣穿透 v1.5.5」客户端
 2. 新建一条 **HTTP** 隧道（内网 IP `127.0.0.1`，端口填你要暴露的服务端口）
-3. 设置二级域名前缀（例如 `00235`，3 位以上，小写字母/数字/`-`）
+3. 设置二级域名前缀（例如 `myname`，3 位以上，小写字母/数字/`-`）
 
 ### 2. 生成配置
 
@@ -176,7 +176,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://你的前缀.xq0.cn/
   "remote_ip": "xq0.cn", "remote_port": 7000,
   "remote_token": "www.xiequ.cn_CT_AUTH_20251101",
   "end_time": "1798732800", "max_tunnel": 2,
-  "prefix": "158", "user_status": 1,
+  "prefix": "TARGET_PREFIX", "user_status": 1,
   "dayuse": 21550460, "balance": 3199066664, "idok": 1
 }
 ```
@@ -188,10 +188,10 @@ curl -s -o /dev/null -w "%{http_code}\n" http://你的前缀.xq0.cn/
   "status": 0, "code": 200,
   "tunnels": [{
     "name": "WEB HTTP(S)", "protocol": "HTTP",
-    "local_ip": "192.168.123.168", "local_port": 5700,
+    "local_ip": "192.168.x.10", "local_port": 5700,
     "username": "", "password": "",
     "remote_port": 80, "fw_status": 0, "run_status": 1,
-    "tid": 8266, "folder_path": ""
+    "tid": TID, "folder_path": ""
   }]
 }
 ```
@@ -199,7 +199,7 @@ curl -s -o /dev/null -w "%{http_code}\n" http://你的前缀.xq0.cn/
 ### `setDomain` — 改二级域名（POST）
 
 ```json
-{"prefix": "00235"}   →   {"status":0,"code":200,"message":"设置成功"}
+{"prefix": "myname"}   →   {"status":0,"code":200,"message":"设置成功"}
 ```
 
 改完新域名即时生效，旧域名立刻 404；一个账号只保留一个二级域名。
@@ -284,7 +284,7 @@ sudo ./install-hinas.sh    # 玩客云 / armv7
 
 | 机器 | 系统 | 结果 |
 |---|---|---|
-| H618（aarch64, 3.8G RAM） | Armbian 26.11 / Debian trixie | ✅ ran 1.4MB binary, 2.6MB RSS, `http://158.xq0.cn/` → 200 |
+| H618（aarch64, 3.8G RAM） | Armbian 26.11 / Debian trixie | ✅ ran 1.4MB binary, 2.6MB RSS, `http://TARGET_DOMAIN.xq0.cn/` → 200 |
 | 玩客云（armv7l, 1G/8G） | 海纳思 Ubuntu 20.04 | 二进制已编译，未启用 |
 | Windows（x64） | — | frpc 客户端连 `xq0.cn:7000` 登录成功、`start proxy success` |
 
@@ -330,7 +330,7 @@ A：PE32+ x64、依赖 WebView2 和 Win32 API；Linux 容器跑不了，Windows 
 所以走「拆协议 + 官方 frpc」这条路。
 
 **Q：`proxy ... already exists` 是什么？**
-A：同一个隧道名（`[8266]WEB HTTP(S)`）同一时间只能有一个客户端连。停掉别的客户端，
+A：同一个隧道名（`[TID]WEB HTTP(S)`）同一时间只能有一个客户端连。停掉别的客户端，
 或在账号里新建一条隧道换 tid/域名。
 
 **Q：域名 404？**
@@ -346,7 +346,7 @@ A：不建议 —— 一个账号只有一个二级域名，同一隧道名同�
 
 **Q：配置文件的加密算法？**
 A：AES-256-GCM。`key = SHA256("K8pL3mN9qR2sT6wX0zY1aB4cD7eF5gH8jI")`，文件 =
-`12 字节 nonce` + `密文` + `16 字节 tag`。解密脚本见 `E:\deepseek-harness\逆向\qct_analysis\decrypt_cfg.js`。
+`12 字节 nonce` + `密文` + `16 字节 tag`。解密脚本见 `tools/decrypt_cfg.js`。
 
 **Q：我拿到的是不是能直接连官方服务端？**
 A：是。`auth.token` 是内置常量，服务端接受这个 token 登录；账号与流量归属按隧道名/域名算。
